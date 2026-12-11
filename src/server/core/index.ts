@@ -5,6 +5,7 @@ export * from "./globalSettings.js";
 export * from "./helpers.js";
 export * from "./schedulerJobs.js";
 export * from "./webhookUtils.js";
+export * from "./totalReportsTracking.js";
 export * from "./ruleParser";
 export * from "./ruleExecution";
 export * from "./ruleActions";

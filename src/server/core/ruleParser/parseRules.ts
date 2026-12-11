@@ -73,6 +73,50 @@ function normalizeNodeKeysToLowerCase (node: MutableNode): void {
     }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
+function normalizeSmartQuotes (node: MutableNode | unknown): void {
+    if (typeof node === "string") {
+        // Replace smart quotes with regular quotes
+        // Left double quote (") → regular quote (")
+        // Right double quote (") → regular quote (")
+        // Left single quote (') → regular quote (')
+        // Right single quote (') → regular quote (')
+        return;
+    }
+
+    if (!isObjectRecord(node)) {
+        return;
+    }
+
+    for (const key in node) {
+        const value = node[key];
+
+        if (typeof value === "string") {
+            // Replace smart quotes in string values
+            node[key] = value
+                .replaceAll("\u201C", "\"") // Left double quote
+                .replaceAll("\u201D", "\"") // Right double quote
+                .replaceAll("\u2018", "'") // Left single quote
+                .replaceAll("\u2019", "'"); // Right single quote
+        } else if (Array.isArray(value)) {
+            for (let i = 0; i < value.length; i++) {
+                if (typeof value[i] === "string") {
+                    // Replace smart quotes in array items
+                    value[i] = (value[i] as string)
+                        .replaceAll("\u201C", "\"")
+                        .replaceAll("\u201D", "\"")
+                        .replaceAll("\u2018", "'")
+                        .replaceAll("\u2019", "'");
+                } else if (isObjectRecord(value[i])) {
+                    normalizeSmartQuotes(value[i]);
+                }
+            }
+        } else if (isObjectRecord(value)) {
+            normalizeSmartQuotes(value);
+        }
+    }
+}
+
 function toStringArray (value: unknown): string[] | undefined {
     if (typeof value === "string") {
         return [value];
@@ -679,6 +723,11 @@ export function parseRules (rules: string): AutomodRule[] {
 
     const documents = parseAllDocuments(rules, { strict: true });
     const parsedRules = _.compact(documents.map(doc => doc.toJSON() as MutableNode | null));
+
+    // Normalize smart quotes in all rules
+    for (const rule of parsedRules) {
+        normalizeSmartQuotes(rule);
+    }
 
     for (const [index, rule] of parsedRules.entries()) {
         const ruleReference = formatRuleReference(rule, index);

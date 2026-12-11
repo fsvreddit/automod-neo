@@ -251,7 +251,8 @@ Other checks that can be used that are not search checks, so do not take a value
 
 ### For all submissions and comments
 
-* `reports` - must be set to a number. The minimum number of reports the submission must have to trigger the rule.
+* `reports` - must be set to a number. The minimum number of nondismissed reports the submission must have to trigger the rule.
+* `total_reports` - the number of reports the post/comment has had total, including dismissed ones. E.g. `total_reports: '> 3'`
 * `is_approved` - `true` or `false`. Whether the post or comment has been approved or not.
 * `body_longer_than` - must be set to a number. The submission's body must be longer than this number of characters to trigger the rule (spacing and punctuation characters on either end are not counted). This will always be checked for text posts, and checked for other post types only when text is present.
 * `body_shorter_than` - must be set to a number. The submission's body must be shorter than this number of characters to trigger the rule (spacing and punctuation characters on either end are not counted). This will always be checked for text posts, and checked for other post types only when text is present.
@@ -288,7 +289,7 @@ comment: "Image posts are only allowed on Saturdays"
 * `is_nsfw` - true/false - triggers only if the post's NSFW flag matches
 * `is_poll` - true/false - if set to true, submissions will only trigger the rule if they are of the poll submission type.
 * `is_gallery` - true/false - if set to true, submissions will only trigger the rule if they are of the gallery submission type.
-* `past_archive_date` - true/false - if set to true, submissions will only trigger the rule if they are older than the archival date of 6 months. See this post for details.
+* `past_archive_date` - true/false - if set to true, submissions will only trigger the rule if they are older than the archival date of 18 months.
 * `poll_option_count` - The number of options a poll post has in the form `poll_option_count: 3` (to match the exact number), `poll_option_count: '> 2'` (for a comparison)
 * `comment_count` - the number of comments a post has. Most useful on `parent_submission` but can also be used on the base item. E.g. `comment_count: "> 100"`
 * `image_count` - the number of images a post has. Checks galleries, image posts and posts from selected image hosts (e.g. Imgur), and does *not* check image links in post bodies. E.g. `image_count: "= 1"` or `image_count: "> 5"`

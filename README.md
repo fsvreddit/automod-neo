@@ -64,18 +64,13 @@ This app will never support a "ban user" or "mute user" feature due to the scope
 
 For older changes, please see the [full changelog](https://github.com/fsvreddit/automod-neo/blob/main/changelog.md)
 
-### v1.2.0
+### v1.3.0
 
-* Remove regex performance validation due to the issues it causes moderators setting up rules
-* Rules are now backed up after save to the wiki page `automod-neo-backup`, allowing restore
-
-### v1.1.0
-
-* Fixed issue with rules with `alert_webhook` parameters not sending Discord/Slack alerts
-* Restore the ability to have rules that combine regex checks with other modifiers e.g. `body (regex, includes)` or `body+title: (regex, full-text)`
-* Improve performance of rule validation especially when little has changed
-* Fixed behaviour of `{{body}}`, `{{domain}}` and `{{url}}` placeholders for crossposts - these now substitute the values from the original submission in line with Automod's behaviour
-* Add `log_to_webhook` directive to allow rules to be debugged via logs to a Discord server at an individual rule level
+* `past_archive_date` now works at 18 months to match recent Reddit changes
+* Match placeholders are no longer empty for author properties when checking comments
+* Parity with undocumented Automod match syntax such as `{{match-title+body}}` or `{{match-title+body#2}}`
+* Handle accidental "smart quotes" in Automod Neo rules
+* Add `total_reports` check on posts and comments
 
 ## About this app
 
