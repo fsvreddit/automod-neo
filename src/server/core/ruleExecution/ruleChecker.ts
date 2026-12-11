@@ -870,6 +870,7 @@ export class AutomodRuleChecker {
                 this.log(`${comment.id} does not match author condition.`, checkContext);
                 return;
             }
+            matches.push(...authorMatches);
 
             if (condition.author.is_submitter !== undefined) {
                 const parentSubmission = await this.getPostById(comment.postId as T3);

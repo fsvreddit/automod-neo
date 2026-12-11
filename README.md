@@ -67,6 +67,7 @@ For older changes, please see the [full changelog](https://github.com/fsvreddit/
 ### v1.3.0
 
 * `past_archive_date` now works at  18 months to match recent Reddit changes
+* Match placeholders are no longer empty for author properties when checking comments
 
 ### v1.2.0
 
