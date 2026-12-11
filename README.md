@@ -68,6 +68,7 @@ For older changes, please see the [full changelog](https://github.com/fsvreddit/
 
 * `past_archive_date` now works at  18 months to match recent Reddit changes
 * Match placeholders are no longer empty for author properties when checking comments
+* Parity with undocumented Automod match syntax such as `{{match-title+body}}` or `{{match-title+body#2}}`
 
 ### v1.2.0
 

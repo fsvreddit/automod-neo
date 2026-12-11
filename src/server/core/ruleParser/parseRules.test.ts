@@ -1885,4 +1885,424 @@ alert_webhook: "https://discord.com/api/webhooks/123456/abc_DEF-789"
             /alert_webhook is specified but discord_alert is missing in rule Rule 'My Alert Rule'/,
         );
     });
+
+    it("normalizes smart double quotes in string values", () => {
+        const rules = `
+---
+title: "Strands"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["Strands"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart double quotes in arrays", () => {
+        const rules = `
+---
+title: ["Strands","Fibres"]
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["Strands", "Fibres"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart single quotes in string values", () => {
+        const rules = `
+---
+title: 'Single'
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["Single"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in nested author conditions", () => {
+        const rules = `
+---
+author:
+  display_name: "Smart Name"
+  bio_text (regex): 'Pattern'
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                author: {
+                    search_conditions: [
+                        {
+                            searchField: ["display_name"],
+                            text: ["Smart Name"],
+                            options: {
+                                search_method: "includes-word",
+                                case_sensitive: false,
+                                negate: false,
+                            },
+                        },
+                        {
+                            searchField: ["bio_text"],
+                            text: ["Pattern"],
+                            options: {
+                                search_method: "includes",
+                                case_sensitive: false,
+                                negate: false,
+                                regex: true,
+                            },
+                        },
+                    ],
+                },
+            },
+        ]);
+    });
+
+    it("preserves smart quotes within regex pattern strings", () => {
+        const rules = `
+---
+title (regex): 'Start"inner"end'
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ['Start"inner"end'],
+                        options: {
+                            search_method: "includes",
+                            case_sensitive: false,
+                            negate: false,
+                            regex: true,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in action reason", () => {
+        const rules = `
+---
+title: match
+action_reason: "Flagged for review"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["match"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+                action_reason: "Flagged for review",
+            },
+        ]);
+    });
+
+    it("preserves smart single quotes within string content (after YAML parsing)", () => {
+        const rules = `
+---
+title: "Text containing 'quoted text'"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["Text containing 'quoted text'"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("preserves smart double quotes within string content (after YAML parsing)", () => {
+        const rules = `
+---
+title: 'Text containing "quoted text"'
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ['Text containing "quoted text"'],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("handles arrays with smart quotes within strings", () => {
+        const rules = `
+---
+title: ["Text with 'quotes'", "More text"]
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["Text with 'quotes'", "More text"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in raw string with embedded Unicode smart quotes", () => {
+        const yamlContent = `---
+title: "Hello \\u201cworld\\u201d"
+`;
+        // Programmatically insert actual smart quote characters for realistic testing
+        const rulesWithSmartQuotes = yamlContent.replace(/\\u201c/g, "\u201c").replace(/\\u201d/g, "\u201d");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ['Hello "world"'],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes multiple smart quotes in single string", () => {
+        const rulesWithSmartQuotes = `---
+title: "He said \\u2018hello\\u2019 to the \\u201cworld\\u201d"`.replace(/\\u2018/g, "\u2018").replace(/\\u2019/g, "\u2019").replace(/\\u201c/g, "\u201c").replace(/\\u201d/g, "\u201d");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["He said 'hello' to the \"world\""],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in comment field", () => {
+        const rulesWithSmartQuotes = `---
+title: match
+comment: "User\\u2019s comment"`.replace(/\\u2019/g, "\u2019");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        text: ["match"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+                comment: "User's comment",
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in nested author display_name", () => {
+        const rulesWithSmartQuotes = `---
+author:
+  display_name: "Smart\\u201dName"`.replace(/\\u201d/g, "\u201d");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                author: {
+                    search_conditions: [
+                        {
+                            searchField: ["display_name"],
+                            // eslint-disable-next-line @stylistic/quotes
+                            text: ['Smart"Name'],
+                            options: {
+                                search_method: "includes-word",
+                                case_sensitive: false,
+                                negate: false,
+                            },
+                        },
+                    ],
+                },
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in regex field with actual regex special chars", () => {
+        const rulesWithSmartQuotes = `---
+title (regex): "Start\\u201c.*\\u201dEnd"`.replace(/\\u201c/g, "\u201c").replace(/\\u201d/g, "\u201d");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ['Start".*"End'],
+                        options: {
+                            search_method: "includes",
+                            case_sensitive: false,
+                            negate: false,
+                            regex: true,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes all four smart quote variants simultaneously", () => {
+        // Test all four variants: left double ("), right double ("), left single ('), right single (')
+        const rulesWithSmartQuotes = `---
+title: "Test \\u201cleft double\\u201d and \\u2018left single\\u2019 and \\u201cright double\\u201d and \\u2019right single\\u2018"`.replace(/\\u201c/g, "\u201c").replace(/\\u201d/g, "\u201d").replace(/\\u2018/g, "\u2018").replace(/\\u2019/g, "\u2019");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ['Test "left double" and \'left single\' and "right double" and \'right single\''],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("normalizes smart quotes in array items with mixed content", () => {
+        const rulesWithSmartQuotes = `---
+title: ["No quotes", "With \\u201cquotes\\u201d"]`.replace(/\\u201c/g, "\u201c").replace(/\\u201d/g, "\u201d");
+
+        const parsed = parseRules(rulesWithSmartQuotes);
+
+        assert.deepEqual(parsed, [
+            {
+                search_conditions: [
+                    {
+                        searchField: ["title"],
+                        // eslint-disable-next-line @stylistic/quotes
+                        text: ["No quotes", 'With "quotes"'],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
 });
