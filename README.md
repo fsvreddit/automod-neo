@@ -64,6 +64,10 @@ This app will never support a "ban user" or "mute user" feature due to the scope
 
 For older changes, please see the [full changelog](https://github.com/fsvreddit/automod-neo/blob/main/changelog.md)
 
+### v1.3.0
+
+* `past_archive_date` now works at  18 months to match recent Reddit changes
+
 ### v1.2.0
 
 * Remove regex performance validation due to the issues it causes moderators setting up rules
