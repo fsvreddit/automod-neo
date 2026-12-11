@@ -1284,6 +1284,109 @@ parent_submission:
         ]);
     });
 
+    it("preserves total_reports on submission rules", () => {
+        const rules = `
+---
+type: submission
+total_reports: ">= 5"
+body: "total reports check"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                type: "submission",
+                total_reports: ">= 5",
+                search_conditions: [
+                    {
+                        searchField: ["body"],
+                        text: ["total reports check"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("preserves total_reports on comment rules", () => {
+        const rules = `
+---
+type: comment
+total_reports: "< 3"
+body: "comment total reports check"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                type: "comment",
+                total_reports: "< 3",
+                search_conditions: [
+                    {
+                        searchField: ["body"],
+                        text: ["comment total reports check"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it("preserves parent_submission total_reports on comment rules", () => {
+        const rules = `
+---
+type: comment
+body: "check parent"
+parent_submission:
+  total_reports: "= 10"
+        `;
+
+        const parsed = parseRules(rules);
+
+        assert.deepEqual(parsed, [
+            {
+                type: "comment",
+                search_conditions: [
+                    {
+                        searchField: ["body"],
+                        text: ["check parent"],
+                        options: {
+                            search_method: "includes-word",
+                            case_sensitive: false,
+                            negate: false,
+                        },
+                    },
+                ],
+                parent_submission: {
+                    total_reports: "= 10",
+                },
+            },
+        ]);
+    });
+
+    it("throws when total_reports has an invalid format", () => {
+        const rules = `
+---
+type: submission
+total_reports: "many"
+        `;
+
+        assert.throws(
+            () => parseRules(rules),
+            /must match pattern/,
+        );
+    });
+
     it("throws when age has an invalid format on submission rules", () => {
         const rules = `
 ---

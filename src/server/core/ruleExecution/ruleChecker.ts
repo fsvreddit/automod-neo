@@ -8,6 +8,7 @@ import { anySearchConditionMatchesInput, commentMatchesStandardCondition, postMa
 import { AppSetting } from "../appSettings";
 import { TZDate } from "@date-fns/tz/date";
 import markdownEscape from "markdown-escape";
+import { getTotalReports } from "../totalReportsTracking";
 
 interface UserFlair {
     flairText?: string;
@@ -573,6 +574,15 @@ export class AutomodRuleChecker {
             }
         }
 
+        if (rule.total_reports !== undefined) {
+            const totalReports = await getTotalReports(post.id);
+            const meetsThreshold = meetsNumericThreshold(totalReports, rule.total_reports);
+            if (!meetsThreshold) {
+                this.log(`${post.id} does not match total_reports condition (${rule.total_reports}).`, checkContext);
+                return;
+            }
+        }
+
         if (rule.poll_option_count !== undefined) {
             if (!post.pollData) {
                 this.log(`${post.id} does not have poll data, but poll_option_count condition is specified.`, checkContext);
@@ -768,6 +778,15 @@ export class AutomodRuleChecker {
         if (condition.reports !== undefined) {
             if (comment.numReports < condition.reports) {
                 this.log(`${comment.id} does not match reports condition (${condition.reports}).`, checkContext);
+                return;
+            }
+        }
+
+        if (condition.total_reports !== undefined) {
+            const totalReports = await getTotalReports(comment.id as T1);
+            const meetsThreshold = meetsNumericThreshold(totalReports, condition.total_reports);
+            if (!meetsThreshold) {
+                this.log(`${comment.id} does not match total_reports condition (${condition.total_reports}).`, checkContext);
                 return;
             }
         }

@@ -65,6 +65,7 @@ export interface PostOrCommentCondition {
 
     // Non-searching checks
     reports?: number;
+    total_reports?: string;
     is_approved?: boolean;
     body_longer_than?: number;
     body_shorter_than?: number;
