@@ -123,15 +123,38 @@ export class ActionRules {
             // {{match}} is replaced with the first match of the first category, or an empty string if there are no matches
             .replaceAll("{{match}}", automodMatch.matches[0]?.matches[0] ?? "");
 
-        const matchRegex = /{{match(?:-([a-z]+))?(?:-(\d+))?}}/g;
+        // Match placeholders: {{match}}, {{match-category}}, {{match-category-2}}, {{match-cat1+cat2}}, {{match-cat1+cat2#2}}
+        const matchRegex = /{{match(?:-([a-z0-9_+]+))?(?:[#-](\d+))?}}/g;
         for (const match of result.matchAll(matchRegex)) {
-            const [fullMatch, category, index] = match;
+            const [fullMatch, categorySpec, index] = match;
             const indexToUse = index ? parseInt(index) - 1 : 0;
-            const categoryMatch = automodMatch.matches.find(m => m.category === category);
-            if (categoryMatch) {
-                result = result.replaceAll(fullMatch, categoryMatch.matches[indexToUse] ?? "");
+
+            if (!categorySpec) {
+                // This was already handled by the replaceAll above, skip it
+                continue;
+            }
+
+            // Check if this is a multi-category match (contains +)
+            if (categorySpec.includes("+")) {
+                const categories = categorySpec.split("+");
+                let replacement = "";
+                // Find matches from any of the specified categories
+                for (const category of categories) {
+                    const categoryMatch = automodMatch.matches.find(m => m.category === category);
+                    if (categoryMatch?.matches[indexToUse]) {
+                        replacement = categoryMatch.matches[indexToUse];
+                        break;
+                    }
+                }
+                result = result.replaceAll(fullMatch, replacement);
             } else {
-                result = result.replaceAll(fullMatch, automodMatch.matches[0]?.matches[indexToUse] ?? "");
+                // Single category match (backward compatible)
+                const categoryMatch = automodMatch.matches.find(m => m.category === categorySpec);
+                if (categoryMatch) {
+                    result = result.replaceAll(fullMatch, categoryMatch.matches[indexToUse] ?? "");
+                } else {
+                    result = result.replaceAll(fullMatch, automodMatch.matches[0]?.matches[indexToUse] ?? "");
+                }
             }
         }
 

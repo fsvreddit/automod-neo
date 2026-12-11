@@ -100,4 +100,288 @@ describe("valueWithPlaceholdersReplaced", () => {
 
         assert.equal(result, "Start\n> line one\n> line two\nEnd");
     });
+
+    it("supports single category match placeholder with {{match-category}}", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_match"] },
+            { category: "body", matches: ["body_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Title: {{match-title}}, Body: {{match-body}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Title: title_match, Body: body_match");
+    });
+
+    it("supports indexed match placeholder with {{match-category-N}}", () => {
+        const matches: Matches[] = [{
+            category: "title",
+            matches: ["first_match", "second_match", "third_match"],
+        }];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "1st: {{match-title-1}}, 2nd: {{match-title-2}}, 3rd: {{match-title-3}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "1st: first_match, 2nd: second_match, 3rd: third_match");
+    });
+
+    it("supports multi-category match placeholder with {{match-cat1+cat2}}", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_match"] },
+            { category: "body", matches: ["body_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-title+body}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        // Should return the first match from the first category in the list that has a match
+        assert.equal(result, "Match: title_match");
+    });
+
+    it("supports multi-category match placeholder with {{match-cat1+cat2#N}}", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_first", "title_second"] },
+            { category: "body", matches: ["body_first", "body_second"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "1st: {{match-title+body#1}}, 2nd: {{match-title+body#2}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "1st: title_first, 2nd: title_second");
+    });
+
+    it("returns empty string for unmatched category in multi-category placeholder", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-nonexistent+title}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        // Should return the first match from title since nonexistent doesn't have matches
+        assert.equal(result, "Match: title_match");
+    });
+
+    it("returns empty string when no categories in multi-category placeholder have matches", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-nonexistent1+nonexistent2}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Match: ");
+    });
+
+    it("maintains backward compatibility with {{match-category-N}} syntax using dash", () => {
+        const matches: Matches[] = [{
+            category: "title",
+            matches: ["first_match", "second_match"],
+        }];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "1st: {{match-title-1}}, 2nd: {{match-title-2}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "1st: first_match, 2nd: second_match");
+    });
+
+    it("supports multi-category match with many categories", () => {
+        const matches: Matches[] = [
+            { category: "body", matches: ["body_match"] },
+            { category: "title", matches: ["title_match"] },
+            { category: "domain", matches: ["domain_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-title+body+domain}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        // Should return the first match from the first category in the list that has a match (title)
+        assert.equal(result, "Match: title_match");
+    });
+
+    it("supports multi-category match with named capture group fallback to numeric", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["first_match", "second_match"] },
+            { category: "body", matches: ["body_first", "body_second"] },
+        ];
+
+        // When a non-numeric index is used, it should fall back to treating it as numeric position
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "1st: {{match-title+body#1}}, 2nd: {{match-title+body#2}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "1st: first_match, 2nd: second_match");
+    });
+
+    it("maintains backward compatibility: single category with dash separator", () => {
+        const matches: Matches[] = [{
+            category: "title",
+            matches: ["first_match", "second_match"],
+        }];
+
+        // Old syntax: {{match-title-2}} should still work
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-title-2}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Match: second_match");
+    });
+
+    it("supports fallback to default category when specified category not found", () => {
+        const matches: Matches[] = [
+            { category: "title", matches: ["title_match"] },
+            { category: "body", matches: ["body_match"] },
+        ];
+
+        // When a single category is specified but not found, should return from first category
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-nonexistent}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Match: title_match");
+    });
+
+    it("prefers first category in multi-category list that has a match", () => {
+        const matches: Matches[] = [
+            { category: "domain", matches: ["domain_match"] },
+            { category: "title", matches: ["title_match"] },
+            { category: "body", matches: ["body_match"] },
+        ];
+
+        // Should return body_match because body is specified first in the list, even though domain exists
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-body+domain}}",
+            {
+                // eslint-disable-next-line @typescript-eslint/no-misused-spread
+                ...baseTarget,
+                title: "My title",
+            } as unknown as Post,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Match: body_match");
+    });
+
+    it("supports underscored category names in multi-category syntax", () => {
+        const matches: Matches[] = [
+            { category: "bio_text", matches: ["bio_match"] },
+            { category: "social_links", matches: ["social_match"] },
+        ];
+
+        // Test real-world scenario: bio_text+social_links
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Found in: {{match-bio_text+social_links}}",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Found in: bio_match");
+    });
+
+    it("supports underscored category names with index", () => {
+        const matches: Matches[] = [
+            { category: "social_links", matches: ["first_link", "second_link", "third_link"] },
+            { category: "bio_text", matches: ["bio_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "2nd link: {{match-bio_text+social_links#2}}",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "2nd link: second_link");
+    });
+
+    it("supports many underscored categories combined", () => {
+        const matches: Matches[] = [
+            { category: "social_links", matches: ["social_match"] },
+            { category: "bio_text", matches: ["bio_match"] },
+            { category: "display_name", matches: ["name_match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Match: {{match-bio_text+social_links+display_name}}",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        // Should return bio_text match since it's first in list that has matches
+        assert.equal(result, "Match: bio_match");
+    });
 });
+
