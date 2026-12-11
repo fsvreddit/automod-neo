@@ -495,7 +495,7 @@ export class AutomodRuleChecker {
         }
 
         if (rule.past_archive_date !== undefined) {
-            const isPastArchiveDate = post.createdAt < subMonths(new Date(), 6);
+            const isPastArchiveDate = post.createdAt < subMonths(new Date(), 18);
             if (isPastArchiveDate !== rule.past_archive_date) {
                 this.log(`${post.id} does not match past_archive_date condition (${rule.past_archive_date}).`, checkContext);
                 return;
@@ -805,7 +805,7 @@ export class AutomodRuleChecker {
 
         if (condition.past_archive_date !== undefined) {
             const parentSubmission = await this.getPostById(comment.postId as T3);
-            const isPastArchiveDate = parentSubmission.createdAt < subMonths(new Date(), 6);
+            const isPastArchiveDate = parentSubmission.createdAt < subMonths(new Date(), 18);
             if (isPastArchiveDate !== condition.past_archive_date) {
                 this.log(`${comment.id} does not match past_archive_date condition (${condition.past_archive_date}).`, checkContext);
                 return;
