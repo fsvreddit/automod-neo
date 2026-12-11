@@ -2,6 +2,19 @@
 
 This page shows a history of previous updates to Automod Neo.
 
+### v1.2.0
+
+* Remove regex performance validation due to the issues it causes moderators setting up rules
+* Rules are now backed up after save to the wiki page `automod-neo-backup`, allowing restore
+
+### v1.1.0
+
+* Fixed issue with rules with `alert_webhook` parameters not sending Discord/Slack alerts
+* Restore the ability to have rules that combine regex checks with other modifiers e.g. `body (regex, includes)` or `body+title: (regex, full-text)`
+* Improve performance of rule validation especially when little has changed
+* Fixed behaviour of `{{body}}`, `{{domain}}` and `{{url}}` placeholders for crossposts - these now substitute the values from the original submission in line with Automod's behaviour
+* Add `log_to_webhook` directive to allow rules to be debugged via logs to a Discord server at an individual rule level
+
 ### v1.0.0
 
 * Add `set_contest_mode` for posts (base item and parent submission)
