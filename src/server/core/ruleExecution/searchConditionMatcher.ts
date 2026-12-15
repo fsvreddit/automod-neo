@@ -48,7 +48,15 @@ export function searchTextMatches (input: string, textToMatch: string, options: 
         // includes and domain: match anywhere in the input
         const regexObj = new RegExp(textToMatch, flags);
         const matches = input.match(regexObj);
-        return matches ? matches.map(match => match.trim()) : undefined;
+        if (!matches) {
+            return undefined;
+        }
+
+        const cleanedMatches = matches
+            .filter((match): match is string => typeof match === "string")
+            .map(match => match.trim());
+
+        return cleanedMatches.length > 0 ? cleanedMatches : undefined;
     }
 
     if (options.search_method === "full-exact") {
