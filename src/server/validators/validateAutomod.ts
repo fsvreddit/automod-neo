@@ -32,7 +32,6 @@ export const validateAutomodSetting = async (c: Context) => {
         });
     }
 
-    await clearCachedRules();
     await saveUnparsedRules(value);
 
     await scheduler.runJob<CacheRulesJobData>({
@@ -53,6 +52,8 @@ export const validateAutomodSetting = async (c: Context) => {
             rules: value,
         },
     });
+
+    await clearCachedRules();
 
     return c.json<SettingsValidationResponse>({ success: true }, 200);
 };

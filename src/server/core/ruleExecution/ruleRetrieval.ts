@@ -3,6 +3,7 @@ import { AutomodRule } from "../types";
 import { AppSetting } from "../appSettings";
 import { parseRules } from "../ruleParser";
 import { isRemovalRule } from "../helpers";
+import { addHours } from "date-fns";
 
 const CACHED_UNPARSED_RULES_KEY = "cachedUnparsedRules";
 const CACHED_RULES_KEY = "cachedRules";
@@ -33,7 +34,7 @@ export async function getRulesForSubreddit (): Promise<AutomodRule[]> {
     }
 
     const rules = sortRulesForExecution(parseRules(rulesYaml));
-    await redis.set(CACHED_RULES_KEY, JSON.stringify(rules));
+    await redis.set(CACHED_RULES_KEY, JSON.stringify(rules), { expiration: addHours(new Date(), 1) });
     console.log(`Cached ${rules.length} ${rules.length === 1 ? "rule" : "rules"} for subreddit ${context.subredditName}.`);
     return rules;
 }
