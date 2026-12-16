@@ -421,7 +421,9 @@ domain: [youtube.com, youtu.be]
 set_flair: ["", "{{match-title}}"] # Set flair CSS class to the match
 ```
 
-And finally, it is also possible to use the match placeholder to specify individual capture groups from a regular expression search check. This is done by adding the number of the capture group at the end of the placeholder, but be aware that `{{match}}` is the same as `{{match-1}}`, and will be replaced with the entire matched word/phrase. Capture groups defined inside your regex with parentheses start at `{{match-2}}`. You can also specify the specific search match along with this, such as `{{match-title-2}}`.
+It is also possible to use the match placeholder to specify individual capture groups from a regular expression search check. This is done by adding the number of the capture group at the end of the placeholder, but be aware that `{{match}}` is the same as `{{match-1}}`, and will be replaced with the entire matched word/phrase. Capture groups defined inside your regex with parentheses start at `{{match-2}}`. You can also specify the specific search match along with this, such as `{{match-title-2}}`.
+
+Automod Neo also supports more complicated undocumented match placeholders that AutoModerator supported - e.g. `{{match-title+body}}` for combined checks, or `{{match-body+url#1}}` for tagged checks
 
 ### Standard conditions
 
