@@ -20,6 +20,7 @@ export interface SearchableText {
     searchField: SearchField[];
     text: string[];
     options: SearchOption;
+    tag?: string;
 }
 
 export interface SetFlairActionDictionary {

@@ -139,7 +139,7 @@ function toStringArray (value: unknown): string[] | undefined {
     return undefined;
 }
 
-function toSearchableText (value: unknown, searchField: SearchableText["searchField"], options: SearchOption): SearchableText | undefined {
+function toSearchableText (value: unknown, searchField: SearchableText["searchField"], options: SearchOption, tag?: string): SearchableText | undefined {
     const text = toStringArray(value);
     if (!text) {
         return undefined;
@@ -149,6 +149,7 @@ function toSearchableText (value: unknown, searchField: SearchableText["searchFi
         searchField,
         text,
         options,
+        ...(tag !== undefined && { tag }),
     };
 
     return searchableText;
@@ -286,8 +287,8 @@ function buildSearchOptions (fieldName: SearchField, qualifierText: string | und
     };
 }
 
-function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryField: string; qualifierText: string | undefined; negate: boolean } | undefined {
-    const keyMatch = /^(~?[a-z_+]+)(?:#[\w+_-]+)?(?:\s*\(([\w\s,-]+)\))?$/.exec(rawKey);
+function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryField: string; qualifierText: string | undefined; negate: boolean; tag: string | undefined } | undefined {
+    const keyMatch = /^(~?[a-z_+]+)(?:#([\w+_-]+))?(?:\s*\(([\w\s,-]+)\))?$/.exec(rawKey);
     if (!keyMatch) {
         return undefined;
     }
@@ -297,7 +298,8 @@ function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryFie
         return undefined;
     }
 
-    const qualifierText = keyMatch[2];
+    const tag = keyMatch[2];
+    const qualifierText = keyMatch[3];
     const negate = maybeNegatedName.startsWith("~");
     const normalizedName = negate ? maybeNegatedName.slice(1) : maybeNegatedName;
     const [primaryField, ...additionalFieldNames] = normalizedName.split("+").filter(Boolean);
@@ -312,6 +314,7 @@ function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryFie
         primaryField,
         qualifierText,
         negate,
+        tag,
     };
 }
 
@@ -338,7 +341,7 @@ function preprocessSearchableFields (node: MutableNode, searchableFields: Set<st
             continue;
         }
 
-        const searchableValue = toSearchableText(node[rawKey], parsedKey.fieldNames as SearchableText["searchField"], buildSearchOptions(parsedKey.primaryField as SearchField, parsedKey.qualifierText, parsedKey.negate, rawKey));
+        const searchableValue = toSearchableText(node[rawKey], parsedKey.fieldNames as SearchableText["searchField"], buildSearchOptions(parsedKey.primaryField as SearchField, parsedKey.qualifierText, parsedKey.negate, rawKey), parsedKey.tag);
         if (!searchableValue) {
             continue;
         }

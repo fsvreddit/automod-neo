@@ -208,6 +208,7 @@ export function searchConditionsMatchInput (input: Record<string, string | strin
     for (const condition of conditions) {
         let fieldValueFound = false;
         let anyMatch = false;
+        let firstTaggedMatches: string[] | undefined;
 
         for (const fieldName of condition.searchField) {
             const fieldValues = input[fieldName];
@@ -232,8 +233,16 @@ export function searchConditionsMatchInput (input: Record<string, string | strin
                 if (result) {
                     matchesFound.push({ category: fieldName, matches: result });
                     anyMatch = true;
+                    if (condition.tag && !firstTaggedMatches) {
+                        firstTaggedMatches = result;
+                    }
                 }
             }
+        }
+
+        if (condition.tag && firstTaggedMatches) {
+            const taggedCategory = condition.searchField.join("+") + "#" + condition.tag;
+            matchesFound.push({ category: taggedCategory, matches: firstTaggedMatches });
         }
 
         if (!fieldValueFound || (!condition.options.negate && !anyMatch)) {

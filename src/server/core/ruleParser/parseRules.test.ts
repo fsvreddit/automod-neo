@@ -115,6 +115,7 @@ parent_submission:
                             case_sensitive: false,
                             negate: false,
                         },
+                        tag: "primary",
                     },
                     {
                         searchField: ["title", "body", "url"],
@@ -133,6 +134,7 @@ parent_submission:
                             case_sensitive: false,
                             negate: true,
                         },
+                        tag: "1",
                     },
                     {
                         searchField: ["body"],
@@ -142,6 +144,7 @@ parent_submission:
                             case_sensitive: false,
                             negate: true,
                         },
+                        tag: "2",
                     },
                     {
                         searchField: ["body"],
@@ -151,6 +154,7 @@ parent_submission:
                             case_sensitive: false,
                             negate: false,
                         },
+                        tag: "redact",
                     },
                     {
                         searchField: ["body"],
@@ -160,6 +164,7 @@ parent_submission:
                             case_sensitive: false,
                             negate: false,
                         },
+                        tag: "check+2",
                     },
                 ],
                 author: {
@@ -201,6 +206,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "1",
                         },
                         {
                             searchField: ["social_links"],
@@ -210,6 +216,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "2",
                         },
                         {
                             searchField: ["social_link_title"],
@@ -242,6 +249,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "1",
                         },
                         {
                             searchField: ["crosspost_title"],
@@ -251,6 +259,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "2",
                         },
                     ],
                 },
@@ -405,6 +414,7 @@ author:
                             case_sensitive: false,
                             negate: false,
                         },
+                        tag: "redact",
                     },
                     {
                         searchField: ["body"],
@@ -414,6 +424,7 @@ author:
                             case_sensitive: false,
                             negate: false,
                         },
+                        tag: "review",
                     },
                 ],
                 author: {
@@ -426,6 +437,7 @@ author:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "twitter",
                         },
                     ],
                 },
@@ -1007,6 +1019,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "1",
                         },
                         {
                             searchField: ["id"],
@@ -1016,6 +1029,7 @@ parent_submission:
                                 case_sensitive: false,
                                 negate: false,
                             },
+                            tag: "2",
                         },
                     ],
                 },

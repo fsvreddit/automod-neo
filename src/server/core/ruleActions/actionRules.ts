@@ -123,8 +123,8 @@ export class ActionRules {
             // {{match}} is replaced with the first match of the first category, or an empty string if there are no matches
             .replaceAll("{{match}}", automodMatch.matches[0]?.matches[0] ?? "");
 
-        // Match placeholders: {{match}}, {{match-category}}, {{match-category-2}}, {{match-cat1+cat2}}, {{match-cat1+cat2#2}}
-        const matchRegex = /{{match(?:-([a-z0-9_+]+))?(?:[#-](\d+))?}}/g;
+        // Match placeholders: {{match}}, {{match-category}}, {{match-category-2}}, {{match-cat1+cat2}}, {{match-cat1+cat2#2}}, {{match-cat1+cat2#tag}}
+        const matchRegex = /{{match(?:-([a-z0-9_+]+(?:#[a-z_][a-z0-9_]*)?))?(?:[#-](\d+))?}}/g;
         for (const match of result.matchAll(matchRegex)) {
             const [fullMatch, categorySpec, index] = match;
             const indexToUse = index ? parseInt(index) - 1 : 0;
@@ -134,8 +134,12 @@ export class ActionRules {
                 continue;
             }
 
-            // Check if this is a multi-category match (contains +)
-            if (categorySpec.includes("+")) {
+            // Check if this is a tagged category (contains # followed by alphabetic tag, e.g. "title+body#piercing")
+            if (/#[a-z_]/.test(categorySpec)) {
+                const categoryMatch = automodMatch.matches.find(m => m.category === categorySpec);
+                result = result.replaceAll(fullMatch, categoryMatch?.matches[indexToUse] ?? "");
+            } else if (categorySpec.includes("+")) {
+                // Check if this is a multi-category match (contains +)
                 const categories = categorySpec.split("+");
                 let replacement = "";
                 // Find matches from any of the specified categories
@@ -185,7 +189,7 @@ export class ActionRules {
 
         if (action.comment) {
             const commentBody = this.valueWithPlaceholdersReplaced(action.comment, target, automodMatch);
-            console.log(action);
+            console.log(JSON.stringify(action, null, 2));
             this.addCommentToAdd(target.id, {
                 ruleName: action.friendly_name ?? "Unnamed rule",
                 text: commentBody ?? "",

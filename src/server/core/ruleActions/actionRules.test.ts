@@ -383,4 +383,52 @@ describe("valueWithPlaceholdersReplaced", () => {
         // Should return bio_text match since it's first in list that has matches
         assert.equal(result, "Match: bio_match");
     });
+
+    it("supports tagged category placeholder {{match-field#tag}}", () => {
+        // Simulates: title+body#piercing and title+body#scar conditions both matching,
+        // and the placeholder {{match-title+body#piercing}} selecting the piercing match specifically.
+        const matches: Matches[] = [
+            { category: "body", matches: ["removed the piercing"] },
+            { category: "title+body#piercing", matches: ["removed the piercing"] },
+            { category: "body", matches: ["make the scar go away"] },
+            { category: "title+body#scar", matches: ["make the scar go away"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "scar reduction treatment [{{match-title+body#piercing}}]",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "scar reduction treatment [removed the piercing]");
+    });
+
+    it("returns empty string for tagged placeholder when tag does not match any condition", () => {
+        const matches: Matches[] = [
+            { category: "title+body#piercing", matches: ["removed the piercing"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Result: [{{match-title+body#scar}}]",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Result: []");
+    });
+
+    it("supports single-field tagged placeholder {{match-body#tag}}", () => {
+        const matches: Matches[] = [
+            { category: "body#alpha", matches: ["first match"] },
+            { category: "body#beta", matches: ["second match"] },
+        ];
+
+        const result = actionRules.valueWithPlaceholdersReplaced(
+            "Alpha: {{match-body#alpha}}, Beta: {{match-body#beta}}",
+            baseTarget,
+            { rule: blankRule, matches },
+        );
+
+        assert.equal(result, "Alpha: first match, Beta: second match");
+    });
 });

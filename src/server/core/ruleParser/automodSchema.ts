@@ -40,6 +40,9 @@ function createSearchableTextSchema (searchFieldEnum: readonly string[]) {
             options: {
                 ...searchOptionSchema,
             },
+            tag: {
+                type: "string",
+            },
         },
         required: ["searchField", "text", "options"],
         additionalProperties: false,
