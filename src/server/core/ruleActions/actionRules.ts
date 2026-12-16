@@ -216,6 +216,12 @@ export class ActionRules {
             case "remove": {
                 if (!target.approved) {
                     await target.remove();
+                    if (action.action_reason) {
+                        await target.addRemovalNote({
+                            reasonId: "",
+                            modNote: this.valueWithPlaceholdersReplaced(action.action_reason ?? "", target, automodMatch),
+                        });
+                    }
                     console.log(`Removed target ${target.id} due to rule "${automodMatch.rule.friendly_name ?? "Unnamed rule"}"`);
                 }
                 break;

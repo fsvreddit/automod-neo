@@ -34,7 +34,7 @@ Automod Neo supports several features not supported by OG AutoModerator.
 
 The filter reason is currently only visible in the "modern web" modqueue, and not on mobile or Old Reddit's mod queue, or in the moderation log on any platform.
 
-The removal action reason is currently not visible anywhere.
+The removal action reason is currently only visible on the "Modern Web" version of Reddit, by hovering over the mo
 
 Both of these limitations require Reddit to make a change on either the Dev Platform or the Reddit website/mobile apps to allow these to show.
 
@@ -66,10 +66,11 @@ For older changes, please see the [full changelog](https://github.com/fsvreddit/
 
 ### v1.3.0
 
-* Fixed a bug that would cause some rule evaluation to fail where regex matching with optional capturing groups existed
-* `past_archive_date` now works at 18 months to match recent Reddit changes
+* Fixed a bug that would cause some rule evaluation to fail where regex matching with optional capturing groups existedFor removals
+* Removals with `action_reason` specified now show that reason on modern web (on the post/comment's "mod log" but not in the main mod log elsewhere)
 * Match placeholders are no longer empty for author properties when checking comments
 * Parity with undocumented Automod match syntax such as `{{match-title+body}}` or `{{match-title+body#2}}`
+* `past_archive_date` now works at 18 months to match recent Reddit changes
 * Handle accidental “smart quotes” in Automod Neo rules
 * Add `total_reports` check on posts and comments
 
