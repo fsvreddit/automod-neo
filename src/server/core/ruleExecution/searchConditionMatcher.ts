@@ -52,11 +52,16 @@ export function searchTextMatches (input: string, textToMatch: string, options: 
             return undefined;
         }
 
-        const cleanedMatches = matches
-            .filter((match): match is string => typeof match === "string")
-            .map(match => match.trim());
+        const results: string[] = [];
+        for (const match of matches) {
+            if (typeof match === "string") {
+                results.push(match.trim());
+            } else {
+                results.push("");
+            }
+        }
 
-        return cleanedMatches.length > 0 ? cleanedMatches : undefined;
+        return results;
     }
 
     if (options.search_method === "full-exact") {
