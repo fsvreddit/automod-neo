@@ -5,6 +5,7 @@ import { fixCommentReportTriggerEvent, hasEventBeenHandled } from "@fsvreddit/fs
 import { reddit } from "@devvit/web/server";
 import pluralize from "pluralize";
 import { addMinutes } from "date-fns";
+import { incrementTotalReports } from "../core/totalReportsTracking";
 
 export const handleCommentReport = async (c: Context) => {
     const now = Date.now();
@@ -18,6 +19,13 @@ export const handleCommentReport = async (c: Context) => {
         return c.json<TriggerResponse>({ message: "comment report handled, no rules found" }, 200);
     }
 
+    if (await hasEventBeenHandled(`commentReport:${request.comment.id}`, { expiration: addMinutes(new Date(), 5) })) {
+        return c.json<TriggerResponse>({ message: "comment report handled, trigger already handled" }, 200);
+    }
+
+    // Increment total reports counter when a new report comes in
+    await incrementTotalReports(request.comment.id as T1);
+
     const commentAuthor = await reddit.getUserById(request.comment.author as T2);
     if (!commentAuthor) {
         return c.json<TriggerResponse>({ message: "comment report handled, comment author not found" }, 200);
@@ -30,10 +38,6 @@ export const handleCommentReport = async (c: Context) => {
 
     if (results.length === 0) {
         return c.json<TriggerResponse>({ message: "comment report handled, no matches found" }, 200);
-    }
-
-    if (await hasEventBeenHandled(`commentReport:${request.comment.id}`, { expiration: addMinutes(new Date(), 5) })) {
-        return c.json<TriggerResponse>({ message: "comment report handled, trigger already handled" }, 200);
     }
 
     const actionRules = new ActionRules({

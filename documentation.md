@@ -251,7 +251,8 @@ Other checks that can be used that are not search checks, so do not take a value
 
 ### For all submissions and comments
 
-* `reports` - must be set to a number. The minimum number of reports the submission must have to trigger the rule.
+* `reports` - must be set to a number. The minimum number of nondismissed reports the submission must have to trigger the rule.
+* `total_reports` - the number of reports the post/comment has had total, including dismissed ones. E.g. `total_reports: '> 3'`
 * `is_approved` - `true` or `false`. Whether the post or comment has been approved or not.
 * `body_longer_than` - must be set to a number. The submission's body must be longer than this number of characters to trigger the rule (spacing and punctuation characters on either end are not counted). This will always be checked for text posts, and checked for other post types only when text is present.
 * `body_shorter_than` - must be set to a number. The submission's body must be shorter than this number of characters to trigger the rule (spacing and punctuation characters on either end are not counted). This will always be checked for text posts, and checked for other post types only when text is present.
@@ -288,7 +289,7 @@ comment: "Image posts are only allowed on Saturdays"
 * `is_nsfw` - true/false - triggers only if the post's NSFW flag matches
 * `is_poll` - true/false - if set to true, submissions will only trigger the rule if they are of the poll submission type.
 * `is_gallery` - true/false - if set to true, submissions will only trigger the rule if they are of the gallery submission type.
-* `past_archive_date` - true/false - if set to true, submissions will only trigger the rule if they are older than the archival date of 6 months. See this post for details.
+* `past_archive_date` - true/false - if set to true, submissions will only trigger the rule if they are older than the archival date of 18 months.
 * `poll_option_count` - The number of options a poll post has in the form `poll_option_count: 3` (to match the exact number), `poll_option_count: '> 2'` (for a comparison)
 * `comment_count` - the number of comments a post has. Most useful on `parent_submission` but can also be used on the base item. E.g. `comment_count: "> 100"`
 * `image_count` - the number of images a post has. Checks galleries, image posts and posts from selected image hosts (e.g. Imgur), and does *not* check image links in post bodies. E.g. `image_count: "= 1"` or `image_count: "> 5"`
@@ -346,7 +347,7 @@ The supported threshold checks are:
 ### For comments, submissions, parent_submissions and parent_comments
 
 * `action` - A moderation action to perform on the item. Valid values are `approve`, `remove`, `spam`, `filter`, or `report`.
-* `action_reason` - **Currently not working pending a solution from Admin**. ~~Displays in the moderation log as a reason for why a post was approved or removed. If the action is report, displays as the report reason instead. Supports placeholders.~~
+* `action_reason` - Shows in the mod log for filter actions. Only shows in the "modern web" version of Reddit when viewing the comment or post and hovering or clicking on the mod's icon next to the "Add removal reason" button. I need a solution from Admin before this is available on Old Reddit and Mobile.
 * `comment` - Text of a comment to post in response to an item that satisfies the rule's conditions. Supports placeholders.
 * `comment_locked` - true/false - if set to true, the comment Automod Neo posts in response to an item will be locked from further comment replies.
 * `comment_stickied` - true/false - if set to true, the comment Automod Neo posts in response to an item will be stickied to the top of the submission (will have no effect on non-submissions, as the comment must be top-level)
@@ -420,7 +421,9 @@ domain: [youtube.com, youtu.be]
 set_flair: ["", "{{match-title}}"] # Set flair CSS class to the match
 ```
 
-And finally, it is also possible to use the match placeholder to specify individual capture groups from a regular expression search check. This is done by adding the number of the capture group at the end of the placeholder, but be aware that `{{match}}` is the same as `{{match-1}}`, and will be replaced with the entire matched word/phrase. Capture groups defined inside your regex with parentheses start at `{{match-2}}`. You can also specify the specific search match along with this, such as `{{match-title-2}}`.
+It is also possible to use the match placeholder to specify individual capture groups from a regular expression search check. This is done by adding the number of the capture group at the end of the placeholder, but be aware that `{{match}}` is the same as `{{match-1}}`, and will be replaced with the entire matched word/phrase. Capture groups defined inside your regex with parentheses start at `{{match-2}}`. You can also specify the specific search match along with this, such as `{{match-title-2}}`.
+
+Automod Neo also supports more complicated undocumented match placeholders that AutoModerator supported - e.g. `{{match-title+body}}` for combined checks, or `{{match-body+url#1}}` for tagged checks
 
 ### Standard conditions
 

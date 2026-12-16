@@ -5,6 +5,7 @@ import { fixPostReportTriggerEvent, hasEventBeenHandled } from "@fsvreddit/fsv-d
 import { reddit } from "@devvit/web/server";
 import pluralize from "pluralize";
 import { addMinutes } from "date-fns";
+import { incrementTotalReports } from "../core/totalReportsTracking";
 
 export const handlePostReport = async (c: Context) => {
     const now = Date.now();
@@ -17,6 +18,13 @@ export const handlePostReport = async (c: Context) => {
     if (rules.length === 0) {
         return c.json<TriggerResponse>({ message: "post report handled, no rules found" }, 200);
     }
+
+    if (await hasEventBeenHandled(`postReport:${request.post.id}`, { expiration: addMinutes(new Date(), 5) })) {
+        return c.json<TriggerResponse>({ message: "post report handled, trigger already handled" }, 200);
+    }
+
+    // Increment total reports counter when a new report comes in
+    await incrementTotalReports(request.post.id as T3);
 
     const postAuthor = await reddit.getUserById(request.post.authorId as T2);
     if (!postAuthor) {
@@ -31,11 +39,6 @@ export const handlePostReport = async (c: Context) => {
     if (results.length === 0) {
         return c.json<TriggerResponse>({ message: "post report handled, no matches found" }, 200);
     }
-
-    if (await hasEventBeenHandled(`postReport:${request.post.id}`, { expiration: addMinutes(new Date(), 5) })) {
-        return c.json<TriggerResponse>({ message: "post report handled, trigger already handled" }, 200);
-    }
-
     const redditData = ruleChecker.getRedditData();
     redditData.users[postAuthor.username] ??= postAuthor;
 

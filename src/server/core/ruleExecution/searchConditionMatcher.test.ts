@@ -259,6 +259,13 @@ describe("searchTextMatches", () => {
                     undefined,
                 );
             });
+
+            it("handles optional capturing groups without throwing", () => {
+                assert.deepEqual(
+                    searchTextMatches("ac", "(a)?(b)?c", makeOptions("includes", { regex: true })),
+                    ["ac", "a", ""],
+                );
+            });
         });
 
         describe("includes-word", () => {

@@ -1,4 +1,5 @@
 import { reddit, scheduler } from "@devvit/web/server";
+import { addSeconds } from "date-fns";
 import { SettingsValidationRequest, SettingsValidationResponse } from "@devvit/web/shared";
 import { Context } from "hono";
 import { clearCachedRules, isInDisallowedSubreddit, parseRules, saveUnparsedRules, SchedulerJob } from "../core";
@@ -32,12 +33,11 @@ export const validateAutomodSetting = async (c: Context) => {
         });
     }
 
-    await clearCachedRules();
     await saveUnparsedRules(value);
 
     await scheduler.runJob<CacheRulesJobData>({
         name: SchedulerJob.CacheRules,
-        runAt: new Date(),
+        runAt: addSeconds(new Date(), 5),
         data: {
             jobGuid: crypto.randomUUID(),
         },
@@ -53,6 +53,8 @@ export const validateAutomodSetting = async (c: Context) => {
             rules: value,
         },
     });
+
+    await clearCachedRules();
 
     return c.json<SettingsValidationResponse>({ success: true }, 200);
 };

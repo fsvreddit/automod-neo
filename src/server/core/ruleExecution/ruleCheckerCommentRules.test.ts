@@ -157,4 +157,44 @@ describe("AutomodRuleChecker.checkComment", () => {
 
         assert.equal(results.length, 1);
     });
+
+    it("includes author search condition matches in returned matches for comments", async () => {
+        const { reddit } = await import("@devvit/web/server");
+        const mockReddit = vi.mocked(reddit);
+        mockReddit.getUserByUsername = vi.fn().mockResolvedValue({
+            id: "t2_user",
+            username: "example_author",
+            displayName: "example_author",
+            about: "bio_text_matching_pattern",
+            getSocialLinks () {
+                return [];
+            },
+        });
+
+        const checker = new AutomodRuleChecker({
+            rules: [{
+                moderators_exempt: false,
+                author: {
+                    search_conditions: [{
+                        searchField: ["bio_text"],
+                        text: ["matching"],
+                        options: {
+                            search_method: "includes",
+                            case_sensitive: false,
+                            negate: false,
+                            regex: false,
+                        },
+                    }],
+                },
+            }],
+        });
+
+        const results = await checker.checkComment(comment, "example_author");
+
+        // Should have matches from the author bio_text condition
+        assert.equal(results.length, 1);
+        assert.ok(results[0]);
+        assert.equal(results[0].matches.length > 0, true);
+        assert.equal(results[0].matches[0]?.category, "bio_text");
+    });
 });

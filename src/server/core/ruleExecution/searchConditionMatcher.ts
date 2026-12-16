@@ -48,7 +48,20 @@ export function searchTextMatches (input: string, textToMatch: string, options: 
         // includes and domain: match anywhere in the input
         const regexObj = new RegExp(textToMatch, flags);
         const matches = input.match(regexObj);
-        return matches ? matches.map(match => match.trim()) : undefined;
+        if (!matches) {
+            return undefined;
+        }
+
+        const results: string[] = [];
+        for (const match of matches) {
+            if (typeof match === "string") {
+                results.push(match.trim());
+            } else {
+                results.push("");
+            }
+        }
+
+        return results;
     }
 
     if (options.search_method === "full-exact") {
@@ -195,6 +208,7 @@ export function searchConditionsMatchInput (input: Record<string, string | strin
     for (const condition of conditions) {
         let fieldValueFound = false;
         let anyMatch = false;
+        let firstTaggedMatches: string[] | undefined;
 
         for (const fieldName of condition.searchField) {
             const fieldValues = input[fieldName];
@@ -219,8 +233,16 @@ export function searchConditionsMatchInput (input: Record<string, string | strin
                 if (result) {
                     matchesFound.push({ category: fieldName, matches: result });
                     anyMatch = true;
+                    if (condition.tag && !firstTaggedMatches) {
+                        firstTaggedMatches = result;
+                    }
                 }
             }
+        }
+
+        if (condition.tag && firstTaggedMatches) {
+            const taggedCategory = condition.searchField.join("+") + "#" + condition.tag;
+            matchesFound.push({ category: taggedCategory, matches: firstTaggedMatches });
         }
 
         if (!fieldValueFound || (!condition.options.negate && !anyMatch)) {

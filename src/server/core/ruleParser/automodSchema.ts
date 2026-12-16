@@ -40,6 +40,9 @@ function createSearchableTextSchema (searchFieldEnum: readonly string[]) {
             options: {
                 ...searchOptionSchema,
             },
+            tag: {
+                type: "string",
+            },
         },
         required: ["searchField", "text", "options"],
         additionalProperties: false,
@@ -134,6 +137,7 @@ const postConditionSchema = {
         },
         ignore_blockquotes: { type: "boolean", nullable: true },
         reports: { type: "number", nullable: true },
+        total_reports: { type: "string", nullable: true, pattern: numericComparatorPattern },
         is_approved: { type: "boolean", nullable: true },
         body_longer_than: { type: "number", nullable: true },
         body_shorter_than: { type: "number", nullable: true },
@@ -267,6 +271,7 @@ export const automodSchema: Record<string, unknown> = {
         },
         ignore_blockquotes: { type: "boolean", nullable: true },
         reports: { type: "number", nullable: true },
+        total_reports: { type: "string", nullable: true, pattern: numericComparatorPattern },
         is_approved: { type: "boolean", nullable: true },
         body_longer_than: { type: "number", nullable: true },
         body_shorter_than: { type: "number", nullable: true },

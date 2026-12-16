@@ -2,6 +2,8 @@ This app replicates nearly all features of AutoModerator and adds some new featu
 
 [Full Documentation](https://github.com/fsvreddit/automod-neo/blob/main/documentation.md). Rules are configured in the app's settings for your subreddit.
 
+[Migration Guide](https://github.com/fsvreddit/automod-neo/blob/main/migration.md)
+
 ## Behaviour differences
 
 All regular expressions use Javascript regex syntax. This can be different to Python regex (that used by AutoModerator) but most regular expressions that worked in OG Automod will work here too. Unlike OG AutoMod, full lookahead/lookbehind support is available. Some regexes that use Unicode code points or other Python-specific syntax may need to be reworked.
@@ -34,7 +36,7 @@ Automod Neo supports several features not supported by OG AutoModerator.
 
 The filter reason is currently only visible in the "modern web" modqueue, and not on mobile or Old Reddit's mod queue, or in the moderation log on any platform.
 
-The removal action reason is currently not visible anywhere.
+The removal action reason is currently only visible on the "Modern Web" version of Reddit, by hovering over the mo
 
 Both of these limitations require Reddit to make a change on either the Dev Platform or the Reddit website/mobile apps to allow these to show.
 
@@ -64,18 +66,15 @@ This app will never support a "ban user" or "mute user" feature due to the scope
 
 For older changes, please see the [full changelog](https://github.com/fsvreddit/automod-neo/blob/main/changelog.md)
 
-### v1.2.0
+### v1.3.0
 
-* Remove regex performance validation due to the issues it causes moderators setting up rules
-* Rules are now backed up after save to the wiki page `automod-neo-backup`, allowing restore
-
-### v1.1.0
-
-* Fixed issue with rules with `alert_webhook` parameters not sending Discord/Slack alerts
-* Restore the ability to have rules that combine regex checks with other modifiers e.g. `body (regex, includes)` or `body+title: (regex, full-text)`
-* Improve performance of rule validation especially when little has changed
-* Fixed behaviour of `{{body}}`, `{{domain}}` and `{{url}}` placeholders for crossposts - these now substitute the values from the original submission in line with Automod's behaviour
-* Add `log_to_webhook` directive to allow rules to be debugged via logs to a Discord server at an individual rule level
+* Fixed a bug that would cause some rule evaluation to fail where regex matching with optional capturing groups existedFor removals
+* Removals with `action_reason` specified now show that reason on modern web (on the post/comment's "mod log" but not in the main mod log elsewhere)
+* Match placeholders are no longer empty for author properties when checking comments
+* Parity with undocumented Automod match syntax such as `{{match-title+body}}` or `{{match-title+body#2}}`
+* `past_archive_date` now works at 18 months to match recent Reddit changes
+* Handle accidental “smart quotes” in Automod Neo rules
+* Add `total_reports` check on posts and comments
 
 ## About this app
 

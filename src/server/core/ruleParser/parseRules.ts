@@ -73,6 +73,50 @@ function normalizeNodeKeysToLowerCase (node: MutableNode): void {
     }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
+function normalizeSmartQuotes (node: MutableNode | unknown): void {
+    if (typeof node === "string") {
+        // Replace smart quotes with regular quotes
+        // Left double quote (") → regular quote (")
+        // Right double quote (") → regular quote (")
+        // Left single quote (') → regular quote (')
+        // Right single quote (') → regular quote (')
+        return;
+    }
+
+    if (!isObjectRecord(node)) {
+        return;
+    }
+
+    for (const key in node) {
+        const value = node[key];
+
+        if (typeof value === "string") {
+            // Replace smart quotes in string values
+            node[key] = value
+                .replaceAll("\u201C", "\"") // Left double quote
+                .replaceAll("\u201D", "\"") // Right double quote
+                .replaceAll("\u2018", "'") // Left single quote
+                .replaceAll("\u2019", "'"); // Right single quote
+        } else if (Array.isArray(value)) {
+            for (let i = 0; i < value.length; i++) {
+                if (typeof value[i] === "string") {
+                    // Replace smart quotes in array items
+                    value[i] = (value[i] as string)
+                        .replaceAll("\u201C", "\"")
+                        .replaceAll("\u201D", "\"")
+                        .replaceAll("\u2018", "'")
+                        .replaceAll("\u2019", "'");
+                } else if (isObjectRecord(value[i])) {
+                    normalizeSmartQuotes(value[i]);
+                }
+            }
+        } else if (isObjectRecord(value)) {
+            normalizeSmartQuotes(value);
+        }
+    }
+}
+
 function toStringArray (value: unknown): string[] | undefined {
     if (typeof value === "string") {
         return [value];
@@ -95,7 +139,7 @@ function toStringArray (value: unknown): string[] | undefined {
     return undefined;
 }
 
-function toSearchableText (value: unknown, searchField: SearchableText["searchField"], options: SearchOption): SearchableText | undefined {
+function toSearchableText (value: unknown, searchField: SearchableText["searchField"], options: SearchOption, tag?: string): SearchableText | undefined {
     const text = toStringArray(value);
     if (!text) {
         return undefined;
@@ -105,6 +149,7 @@ function toSearchableText (value: unknown, searchField: SearchableText["searchFi
         searchField,
         text,
         options,
+        ...(tag !== undefined && { tag }),
     };
 
     return searchableText;
@@ -242,8 +287,8 @@ function buildSearchOptions (fieldName: SearchField, qualifierText: string | und
     };
 }
 
-function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryField: string; qualifierText: string | undefined; negate: boolean } | undefined {
-    const keyMatch = /^(~?[a-z_+]+)(?:#[\w+_-]+)?(?:\s*\(([\w\s,-]+)\))?$/.exec(rawKey);
+function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryField: string; qualifierText: string | undefined; negate: boolean; tag: string | undefined } | undefined {
+    const keyMatch = /^(~?[a-z_+]+)(?:#([\w+_-]+))?(?:\s*\(([\w\s,-]+)\))?$/.exec(rawKey);
     if (!keyMatch) {
         return undefined;
     }
@@ -253,7 +298,8 @@ function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryFie
         return undefined;
     }
 
-    const qualifierText = keyMatch[2];
+    const tag = keyMatch[2];
+    const qualifierText = keyMatch[3];
     const negate = maybeNegatedName.startsWith("~");
     const normalizedName = negate ? maybeNegatedName.slice(1) : maybeNegatedName;
     const [primaryField, ...additionalFieldNames] = normalizedName.split("+").filter(Boolean);
@@ -268,6 +314,7 @@ function parseSearchableKey (rawKey: string): { fieldNames: string[]; primaryFie
         primaryField,
         qualifierText,
         negate,
+        tag,
     };
 }
 
@@ -294,7 +341,7 @@ function preprocessSearchableFields (node: MutableNode, searchableFields: Set<st
             continue;
         }
 
-        const searchableValue = toSearchableText(node[rawKey], parsedKey.fieldNames as SearchableText["searchField"], buildSearchOptions(parsedKey.primaryField as SearchField, parsedKey.qualifierText, parsedKey.negate, rawKey));
+        const searchableValue = toSearchableText(node[rawKey], parsedKey.fieldNames as SearchableText["searchField"], buildSearchOptions(parsedKey.primaryField as SearchField, parsedKey.qualifierText, parsedKey.negate, rawKey), parsedKey.tag);
         if (!searchableValue) {
             continue;
         }
@@ -679,6 +726,11 @@ export function parseRules (rules: string): AutomodRule[] {
 
     const documents = parseAllDocuments(rules, { strict: true });
     const parsedRules = _.compact(documents.map(doc => doc.toJSON() as MutableNode | null));
+
+    // Normalize smart quotes in all rules
+    for (const rule of parsedRules) {
+        normalizeSmartQuotes(rule);
+    }
 
     for (const [index, rule] of parsedRules.entries()) {
         const ruleReference = formatRuleReference(rule, index);

@@ -8,6 +8,7 @@ import { anySearchConditionMatchesInput, commentMatchesStandardCondition, postMa
 import { AppSetting } from "../appSettings";
 import { TZDate } from "@date-fns/tz/date";
 import markdownEscape from "markdown-escape";
+import { getTotalReports } from "../totalReportsTracking";
 
 interface UserFlair {
     flairText?: string;
@@ -495,7 +496,7 @@ export class AutomodRuleChecker {
         }
 
         if (rule.past_archive_date !== undefined) {
-            const isPastArchiveDate = post.createdAt < subMonths(new Date(), 6);
+            const isPastArchiveDate = post.createdAt < subMonths(new Date(), 18);
             if (isPastArchiveDate !== rule.past_archive_date) {
                 this.log(`${post.id} does not match past_archive_date condition (${rule.past_archive_date}).`, checkContext);
                 return;
@@ -569,6 +570,15 @@ export class AutomodRuleChecker {
         if (rule.reports !== undefined) {
             if (post.numberOfReports < rule.reports) {
                 this.log(`${post.id} does not match reports condition (${rule.reports}).`, checkContext);
+                return;
+            }
+        }
+
+        if (rule.total_reports !== undefined) {
+            const totalReports = await getTotalReports(post.id);
+            const meetsThreshold = meetsNumericThreshold(totalReports, rule.total_reports);
+            if (!meetsThreshold) {
+                this.log(`${post.id} does not match total_reports condition (${rule.total_reports}).`, checkContext);
                 return;
             }
         }
@@ -772,6 +782,15 @@ export class AutomodRuleChecker {
             }
         }
 
+        if (condition.total_reports !== undefined) {
+            const totalReports = await getTotalReports(comment.id as T1);
+            const meetsThreshold = meetsNumericThreshold(totalReports, condition.total_reports);
+            if (!meetsThreshold) {
+                this.log(`${comment.id} does not match total_reports condition (${condition.total_reports}).`, checkContext);
+                return;
+            }
+        }
+
         if (condition.body_shorter_than !== undefined) {
             if (commentBody.length >= condition.body_shorter_than) {
                 this.log(`${comment.id} does not match body_shorter_than condition (${condition.body_shorter_than}).`, checkContext);
@@ -805,7 +824,7 @@ export class AutomodRuleChecker {
 
         if (condition.past_archive_date !== undefined) {
             const parentSubmission = await this.getPostById(comment.postId as T3);
-            const isPastArchiveDate = parentSubmission.createdAt < subMonths(new Date(), 6);
+            const isPastArchiveDate = parentSubmission.createdAt < subMonths(new Date(), 18);
             if (isPastArchiveDate !== condition.past_archive_date) {
                 this.log(`${comment.id} does not match past_archive_date condition (${condition.past_archive_date}).`, checkContext);
                 return;
@@ -870,6 +889,7 @@ export class AutomodRuleChecker {
                 this.log(`${comment.id} does not match author condition.`, checkContext);
                 return;
             }
+            matches.push(...authorMatches);
 
             if (condition.author.is_submitter !== undefined) {
                 const parentSubmission = await this.getPostById(comment.postId as T3);
