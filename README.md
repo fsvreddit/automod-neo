@@ -70,7 +70,7 @@ For older changes, please see the [full changelog](https://github.com/fsvreddit/
 * `past_archive_date` now works at 18 months to match recent Reddit changes
 * Match placeholders are no longer empty for author properties when checking comments
 * Parity with undocumented Automod match syntax such as `{{match-title+body}}` or `{{match-title+body#2}}`
-* Handle accidental "smart quotes" in Automod Neo rules
+* Handle accidental “smart quotes” in Automod Neo rules
 * Add `total_reports` check on posts and comments
 
 ## About this app
