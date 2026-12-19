@@ -34,8 +34,8 @@ Automod Neo cannot currently support the following features:
 
 On submissions:
 
-* discussion_type
-* is_meta_discussion
+* `discussion_type`
+* `is_meta_discussion`
 
 Some of these may become possible in the future depending on changes to the Dev Platform.
 

@@ -52,8 +52,8 @@ The following existing AutoModerator features are not supported due to Devvit li
 
 On submissions:
 
-* discussion_type
-* is_meta_discussion
+* `discussion_type`
+* `is_meta_discussion`
 
 This app will never support a "ban user" or "mute user" feature due to the scope for abuse.
 
