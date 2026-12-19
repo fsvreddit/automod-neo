@@ -22,7 +22,7 @@ If your Python regexes uses any of the following features, you will need to tran
 
 Most regexes will not use these features and can be used without modification.
 
-I recommend using [Regex101](https://regex101.com/)'s translation feature - translating *to* Javascript syntax is a free feature.
+If you do need to modify regexes, I recommend using [Regex101](https://regex101.com/)'s translation feature - translating *to* Javascript syntax is a free feature.
 
 ### Unsupported features
 
