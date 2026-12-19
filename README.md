@@ -2,7 +2,7 @@ This app replicates nearly all features of AutoModerator and adds some new featu
 
 [Full Documentation](https://github.com/fsvreddit/automod-neo/blob/main/documentation.md). Rules are configured in the app's settings for your subreddit.
 
-[Migration Guide](https://github.com/fsvreddit/automod-neo/blob/main/migration.md)
+[Migration Guide](https://github.com/fsvreddit/automod-neo/blob/main/migrating.md)
 
 ## Behaviour differences
 
@@ -36,7 +36,7 @@ Automod Neo supports several features not supported by OG AutoModerator.
 
 The filter reason is currently only visible in the "modern web" modqueue, and not on mobile or Old Reddit's mod queue, or in the moderation log on any platform.
 
-The removal action reason is currently only visible on the "Modern Web" version of Reddit, by hovering over the mo
+The removal action reason is currently only visible on the "Modern Web" version of Reddit, by hovering over the moderator's avatar or clicking on it
 
 Both of these limitations require Reddit to make a change on either the Dev Platform or the Reddit website/mobile apps to allow these to show.
 
@@ -65,6 +65,10 @@ This app will never support a "ban user" or "mute user" feature due to the scope
 ## Recent changes
 
 For older changes, please see the [full changelog](https://github.com/fsvreddit/automod-neo/blob/main/changelog.md)
+
+### v1.3.1
+
+* Documentation update only to fix a broken link and incomplete sentence on this page
 
 ### v1.3.0
 
