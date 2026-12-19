@@ -4,11 +4,11 @@ This page outlines the best practices and suggestions for migrating an existing 
 
 ## Modifications needed to rules
 
-The vast majority of rules need **no modification** to work with Automod Neo. There are a few exceptions, mainly due to different regular expression syntax, but also due to some features that Automod Neo cannot support
+The vast majority of rules need **no modification** to work with Automod Neo. There are a few exceptions, mainly due to different regular expression syntax, but also due to some features that Automod Neo cannot support,
 
 ### Regular expressions
 
-Native AutoModerator uses Python regular expression syntax, and Automod Neo 
+Native AutoModerator uses Python regular expression syntax, and Automod Neo uses Javascript syntax (All Dev Platform apps are written in Typescript, which is related to JavaScript)
 
 If your Python regexes uses any of the following features, you will need to translate your regexes:
 
@@ -19,6 +19,8 @@ If your Python regexes uses any of the following features, you will need to tran
 * Conditional subpatterns
 * Recursion/subroutines
 * Atomic groups
+
+Most regexes will not use these features and can be used without modification.
 
 I recommend using [Regex101](https://regex101.com/)'s translation feature - translating *to* Javascript syntax is a free feature.
 
@@ -44,6 +46,8 @@ Some of these may become possible in the future depending on changes to the Dev 
 There are three main approaches for migrating from existing Automod to Automod Neo. The most important thing is to not have the same rule operating in both AutoModerator and Automod Neo on a "real" subreddit to avoid duplicate actions.
 
 There is no single right approach, this is down to you and your preferences.
+
+One thing that I suggest doing, regardless of approach, is to give all of your rules a `friendly_name` attribute as this makes pinpointing errors in your configuration much easier.
 
 ### Big Bang
 
