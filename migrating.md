@@ -43,13 +43,13 @@ Some of these may become possible in the future depending on changes to the Dev 
 
 There are three main approaches for migrating from existing Automod to Automod Neo. The most important thing is to not have the same rule operating in both AutoModerator and Automod Neo on a "real" subreddit to avoid duplicate actions.
 
-There is no single right approach, this is down to you and your preferences
+There is no single right approach, this is down to you and your preferences.
 
 ### Big Bang
 
 This involves taking your entire AutoModerator config, putting it into Automod Neo and then blanking out AutoModerator's configuration once the Automod Neo config saves successfully.
 
-This should, in most cases, be a fairly seamless move but you may want to use a more cautious approach
+This should, in most cases, be a fairly seamless move but you may want to use a more cautious approach.
 
 ### Rule by rule (hybrid migration)
 
