@@ -14,7 +14,6 @@ vi.mock("@devvit/web/server", () => ({
 }));
 
 vi.mock("@fsvreddit/fsv-devvit-web-helpers", () => ({
-    getExtendedDevvit: vi.fn(),
     handleUpgradeNotifier: vi.fn(),
     hasEventBeenHandled: vi.fn(),
 }));

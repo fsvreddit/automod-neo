@@ -1,6 +1,6 @@
 import { context } from "@devvit/web/server";
 import { T3 } from "@devvit/web/shared";
-import { getExtendedDevvit } from "@fsvreddit/fsv-devvit-web-helpers";
+import { getExtendedDevvit } from "../extendedDevvit";
 
 export async function setContestMode (postId: T3, value: boolean) {
     try {

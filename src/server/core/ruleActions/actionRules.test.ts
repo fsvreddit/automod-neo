@@ -15,6 +15,10 @@ vi.mock("@fsvreddit/fsv-devvit-web-helpers", () => ({
     getPostOrCommentById: vi.fn(),
 }));
 
+vi.mock("../extendedDevvit", () => ({
+    getExtendedDevvit: vi.fn(),
+}));
+
 vi.mock("../helpers", () => ({
     getBotCommentFooter: () => "",
     getDomainFromUrl: (url: string) => {
